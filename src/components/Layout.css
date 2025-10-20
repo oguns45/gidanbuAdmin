@@ -1,0 +1,123 @@
+
+
+
+
+
+
+  :root {
+    --primary-color: #0047ff;
+    --primary-hover: #0039cc;
+    --dark-bg: #0d1117;
+    --dark-sidebar: #111827;
+    --dark-text: #e5e7eb;
+    --light-bg: #f9fafb;
+    --light-sidebar: #ffffff;
+    --light-text: #111827;
+  }
+  
+  /* ✅ Layout containers */
+  .layout-container {
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+  }
+  
+  /* ✅ Sidebar */
+  .sidebar-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 250px;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 1000;
+    transition: background 0.3s, color 0.3s;
+  }
+  
+  /* ✅ Main */
+  .main-container {
+    margin-left: 250px;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: calc(100% - 250px);
+    transition: background 0.3s;
+  }
+  
+  /* ✅ Header */
+  .header-container {
+    position: fixed;
+    top: 0;
+    left: 250px;
+    right: 0;
+    height: 60px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    z-index: 999;
+    transition: background 0.3s, color 0.3s;
+  }
+  
+  /* ✅ Scroll area */
+  .content-scroll-area {
+    margin-top: 60px;
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+    padding: 20px;
+    transition: background 0.3s, color 0.3s;
+  }
+  
+  /* ✅ Sidebar light mode */
+  body.light .sidebar-container {
+    background: var(--light-sidebar);
+    color: var(--light-text);
+  }
+  
+  /* ✅ Sidebar dark mode */
+  body.dark .sidebar-container {
+    background: var(--dark-sidebar);
+    color: var(--dark-text);
+  }
+  
+  /* ✅ Sidebar links */
+  .nav-link {
+    color: inherit !important;
+    transition: background 0.2s, color 0.2s;
+  }
+  
+  .nav-link.active {
+    background-color: var(--primary-color) !important;
+    color: #fff !important;
+    font-weight: 600;
+    border-radius: 8px;
+  }
+  
+  /* ✅ Header light/dark */
+  body.light .header-container {
+    background: #fff;
+    color: var(--light-text);
+  }
+  
+  body.dark .header-container {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+  }
+  
+  /* ✅ Content area light/dark */
+  body.light .content-scroll-area {
+    background: var(--light-bg);
+    color: var(--light-text);
+  }
+  
+  body.dark .content-scroll-area {
+    background: var(--dark-bg);
+    color: var(--dark-text);
+  }
+  
+  /* ✅ Scrollbar */
+  main::-webkit-scrollbar {
+    width: 6px;
+  }
+  main::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 3px;
+  }
+  

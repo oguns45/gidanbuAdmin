@@ -1,0 +1,93 @@
+:root {
+    --bg-dark: #2e2b3a;
+    --panel-dark: #262433;
+    --muted: #9aa0ad;
+    --accent: #6b8cff;
+    --card-radius: 12px;
+    --sidebar-w: 260px;
+  }
+  
+  /* Light theme overrides */
+  :root[data-theme="light"] {
+    --bg-dark: #f4f6f9;
+    --panel-dark: #ffffff;
+    --muted: #6c757d;
+    --accent: #0d6efd;
+  }
+  
+  /* App layout */
+  .gidanbu-app { min-height: 100vh; background: var(--bg-dark); }
+  .sidebar {
+    width: var(--sidebar-w);
+    background: #232333;
+    color: #e9e7f1;
+    min-height: 100vh;
+    border-right: 1px solid rgba(255,255,255,0.03);
+  }
+  :root[data-theme="light"] .sidebar { background: #ffffff; color: #222; border-right: 1px solid rgba(0,0,0,0.05); }
+  
+  .sidebar .btn-ghost {
+    text-align: left;
+    color: inherit;
+    background: transparent;
+    border: none;
+    padding: .55rem .75rem;
+    width: 100%;
+  }
+  .sidebar .nav-item.active, .sidebar .nav-item:hover {
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+  }
+  :root[data-theme="light"] .sidebar .nav-item.active { background: rgba(0,0,0,0.04); }
+  
+  .main-content { min-height: 100vh; }
+  
+  /* header */
+  .app-header {
+    background: transparent;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: inherit;
+  }
+  :root[data-theme="light"] .app-header { border-bottom: 1px solid rgba(0,0,0,0.06); }
+  
+  /* cards */
+  .card {
+    border-radius: var(--card-radius);
+    background: var(--panel-dark);
+    color: #e9e7f1;
+  }
+  :root[data-theme="light"] .card { background: #fff; color: #222; box-shadow: 0 6px 18px rgba(15, 15, 15, 0.03); }
+  
+  .tile-card .donut svg { opacity: 0.95; }
+  .chart-card { min-height: 340px; }
+  
+  /* Most sold progress bars */
+  .progress {
+    background: rgba(255,255,255,0.06);
+  }
+  :root[data-theme="light"] .progress { background: rgba(0,0,0,0.06); }
+  .progress .progress-bar {
+    background: var(--accent);
+  }
+  
+  /* Orders table */
+  .orders-card table td, .orders-card table th { border-bottom: 1px solid rgba(255,255,255,0.03); padding: .9rem 0; }
+  :root[data-theme="light"] .orders-card table td, :root[data-theme="light"] .orders-card table th { border-bottom: 1px solid rgba(0,0,0,0.04); }
+  
+  .status { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .5rem; vertical-align: middle; }
+  .status.delivered { background: #2ecc71; }
+  .status.pending { background: #f59e0b; }
+  .status.canceled { background: #ef4444; }
+  
+  /* small utilities */
+  .donut { opacity: .95; }
+  .legend .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+  .legend .profit { background:#6b8cff; }
+  .legend .loss { background:#dbe7ff; }
+  
+  /* Responsive adjustments */
+  @media (max-width: 991px) {
+    .sidebar { position: fixed; left: 0; top: 0; z-index: 999; transform: translateX(-120%); transition: transform .25s ease; }
+    .sidebar.open { transform: translateX(0); }
+  }
+  
