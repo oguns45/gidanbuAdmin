@@ -131,23 +131,34 @@
 
 // export default App;
 
-
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
 import Layout from "./components/Layout";
 import Login from "./pages/LoginPage";
 
 const App: React.FC = () => {
-  const isAuthenticated = !!localStorage.getItem("token");
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    !!localStorage.getItem("token")
+  );
+
+  // 🔁 Listen for auth changes from login/logout pages
+  useEffect(() => {
+    const handleAuthChange = () => {
+      setIsAuthenticated(!!localStorage.getItem("token"));
+    };
+
+    window.addEventListener("authChange", handleAuthChange);
+
+    return () => {
+      window.removeEventListener("authChange", handleAuthChange);
+    };
+  }, []);
 
   return (
     <ThemeProvider>
       <Routes>
-        {/* Public route */}
         <Route path="/login" element={<Login />} />
-
-        {/* Protected route */}
         <Route
           path="/*"
           element={

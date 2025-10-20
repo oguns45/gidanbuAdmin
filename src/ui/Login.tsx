@@ -9,7 +9,8 @@ const Login: React.FC = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const navigate = useNavigate();
-  const apiBaseUrl = 'http://localhost:5000/api/auth/login'; // Ensure this endpoint matches your API
+  // const apiBaseUrl = 'http://localhost:5000/api/auth/login'; // Ensure this endpoint matches your API
+  const apiBaseUrl = "https://gidanbu-backend.onrender.com/api/auth/login";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

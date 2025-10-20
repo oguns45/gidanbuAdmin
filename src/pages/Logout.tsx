@@ -13,14 +13,22 @@ const Logout: React.FC = () => {
   const cardClass = dark ? "bg-secondary text-light" : "bg-white text-dark";
 
   const handleLogout = () => {
+
     localStorage.removeItem("user");
     localStorage.removeItem("token");
     localStorage.removeItem("id");
     localStorage.removeItem("username");
     localStorage.removeItem("role");
     localStorage.removeItem("refreshToken");
-    navigate("/login");
+    
+    // Optional: reset theme if desired
+    localStorage.removeItem("theme");
+  
+    // Force state update and navigation
+    navigate("/login", { replace: true });
+    window.location.reload();
   };
+  
 
   return (
     <div

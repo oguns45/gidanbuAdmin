@@ -11,6 +11,7 @@ const OrdersPage: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const ordersPerPage = 20;
 
+  // 🔹 Load orders on mount
   useEffect(() => {
     const loadOrders = async () => {
       if (!orders || orders.length === 0) setLoading(true);
@@ -25,6 +26,7 @@ const OrdersPage: React.FC = () => {
     loadOrders();
   }, [getOrders]);
 
+  // 🔹 Sort by status and created date
   const sortedOrders = useMemo(() => {
     const orderRank = (status: string) => {
       switch (status?.toLowerCase()) {
@@ -46,6 +48,7 @@ const OrdersPage: React.FC = () => {
     });
   }, [orders]);
 
+  // 🔹 Pagination
   const indexOfLast = currentPage * ordersPerPage;
   const indexOfFirst = indexOfLast - ordersPerPage;
   const currentOrders = sortedOrders.slice(indexOfFirst, indexOfLast);
@@ -55,6 +58,7 @@ const OrdersPage: React.FC = () => {
     if (page >= 1 && page <= totalPages) setCurrentPage(page);
   };
 
+  // 🔹 Manual Refresh
   const handleRefresh = async () => {
     setLoading(true);
     try {
@@ -64,6 +68,7 @@ const OrdersPage: React.FC = () => {
     }
   };
 
+  // 🔹 Status badge color
   const statusClass = (status: string) => {
     switch (status?.toLowerCase()) {
       case "approved":
@@ -79,17 +84,15 @@ const OrdersPage: React.FC = () => {
     }
   };
 
+  // 🔹 Counts
   const approvedCount =
-    orders?.filter((o) => o.orderStatus?.toLowerCase() === "approved").length ||
-    0;
+    orders?.filter((o) => o.orderStatus?.toLowerCase() === "approved").length || 0;
   const pendingCount =
-    orders?.filter((o) => o.orderStatus?.toLowerCase() === "pending").length ||
-    0;
+    orders?.filter((o) => o.orderStatus?.toLowerCase() === "pending").length || 0;
   const declinedCount =
-    orders?.filter((o) => o.orderStatus?.toLowerCase() === "declined").length ||
-    0;
+    orders?.filter((o) => o.orderStatus?.toLowerCase() === "declined").length || 0;
 
-  // ✅ Theme-based dynamic styling (like Dashboard)
+  // 🔹 Theme-based styles
   const bgClass = dark ? "bg-dark text-light" : "bg-light text-dark";
   const cardClass = dark
     ? "bg-secondary text-light border-0 shadow-sm"
@@ -108,12 +111,15 @@ const OrdersPage: React.FC = () => {
           onClick={handleRefresh}
           disabled={loading}
         >
-          <RefreshCcw size={18} className={`me-2 ${loading ? "animate-spin" : ""}`} />
+          <RefreshCcw
+            size={18}
+            className={`me-2 ${loading ? "animate-spin" : ""}`}
+          />
           {loading ? "Refreshing..." : "Refresh"}
         </button>
       </div>
 
-      {/* STATUS SUMMARY CARDS */}
+      {/* STATUS SUMMARY */}
       <div className="row g-4 mb-4">
         <div className="col-md-4">
           <div className={`${cardClass} text-center p-4 h-100 rounded-4`}>
@@ -200,7 +206,11 @@ const OrdersPage: React.FC = () => {
                             {o.username || "Unknown"}
                           </td>
                           <td>{o.phoneNumber || "N/A"}</td>
-                          <td title={addr} className="text-truncate" style={{ maxWidth: "220px" }}>
+                          <td
+                            title={addr}
+                            className="text-truncate"
+                            style={{ maxWidth: "220px" }}
+                          >
                             {addr}
                           </td>
                           <td>
@@ -216,15 +226,21 @@ const OrdersPage: React.FC = () => {
                             ₦{o.totalAmount.toLocaleString()}
                           </td>
                           <td>
-                            <span className={statusClass(o.orderStatus)}>{o.orderStatus}</span>
+                            <span className={statusClass(o.orderStatus)}>
+                              {o.orderStatus}
+                            </span>
                           </td>
                           <td>{o.paymentStatus}</td>
-                          <td>{new Date(o.createdAt).toLocaleDateString()}</td>
+                          <td>
+                            {new Date(o.createdAt).toLocaleDateString()}
+                          </td>
                           <td>
                             <div className="dropdown">
                               <button
                                 className={`btn btn-sm ${
-                                  dark ? "btn-outline-light" : "btn-outline-secondary"
+                                  dark
+                                    ? "btn-outline-light"
+                                    : "btn-outline-secondary"
                                 } dropdown-toggle`}
                                 data-bs-toggle="dropdown"
                               >
@@ -234,7 +250,15 @@ const OrdersPage: React.FC = () => {
                                 <li>
                                   <button
                                     className="dropdown-item text-success"
-                                    onClick={() => approveOrder(o._id)}
+                                    onClick={async () => {
+                                      setLoading(true);
+                                      try {
+                                        await approveOrder(o._id);
+                                        await getOrders(); // ✅ Refresh after approve
+                                      } finally {
+                                        setLoading(false);
+                                      }
+                                    }}
                                   >
                                     Approve
                                   </button>
@@ -242,7 +266,15 @@ const OrdersPage: React.FC = () => {
                                 <li>
                                   <button
                                     className="dropdown-item text-danger"
-                                    onClick={() => declineOrder(o._id)}
+                                    onClick={async () => {
+                                      setLoading(true);
+                                      try {
+                                        await declineOrder(o._id);
+                                        await getOrders(); // ✅ Refresh after decline
+                                      } finally {
+                                        setLoading(false);
+                                      }
+                                    }}
                                   >
                                     Decline
                                   </button>
@@ -257,18 +289,33 @@ const OrdersPage: React.FC = () => {
                 </table>
               </div>
 
-              {/* Pagination */}
+              {/* PAGINATION */}
               {totalPages > 1 && (
                 <nav className="d-flex justify-content-center mt-3">
                   <ul className="pagination pagination-sm mb-0">
-                    <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
-                      <button className="page-link" onClick={() => goToPage(currentPage - 1)}>
+                    <li
+                      className={`page-item ${
+                        currentPage === 1 ? "disabled" : ""
+                      }`}
+                    >
+                      <button
+                        className="page-link"
+                        onClick={() => goToPage(currentPage - 1)}
+                      >
                         Prev
                       </button>
                     </li>
                     {[...Array(totalPages)].map((_, i) => (
-                      <li key={i} className={`page-item ${currentPage === i + 1 ? "active" : ""}`}>
-                        <button className="page-link" onClick={() => goToPage(i + 1)}>
+                      <li
+                        key={i}
+                        className={`page-item ${
+                          currentPage === i + 1 ? "active" : ""
+                        }`}
+                      >
+                        <button
+                          className="page-link"
+                          onClick={() => goToPage(i + 1)}
+                        >
                           {i + 1}
                         </button>
                       </li>
@@ -278,7 +325,10 @@ const OrdersPage: React.FC = () => {
                         currentPage === totalPages ? "disabled" : ""
                       }`}
                     >
-                      <button className="page-link" onClick={() => goToPage(currentPage + 1)}>
+                      <button
+                        className="page-link"
+                        onClick={() => goToPage(currentPage + 1)}
+                      >
                         Next
                       </button>
                     </li>
