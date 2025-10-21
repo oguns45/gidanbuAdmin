@@ -18,15 +18,13 @@
 // };
 
 // export default Layout;
-
-
-import React from "react";
+import React, { useState } from "react";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import DashboardPage from "../pages/DashboardPage";
 import ProductList from "../pages/ProductList";
 import { Routes, Route } from "react-router-dom";
-import "./Layout.css"; // ✅ Import the CSS below
+import "./Layout.css";
 import CreateProduct from "./CreateProduct";
 import SettingsPage from "./SettingsPage";
 import OrdersPage from "./OrdersPage";
@@ -34,29 +32,37 @@ import Logout from "../pages/Logout";
 import CustomersPage from "./CustomersPage";
 
 const Layout: React.FC = () => {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   return (
-    <div className="layout-container d-flex">
-      {/* ✅ Fixed Sidebar */}
-      <aside className="sidebar-container">
+    <div className={`layout-container ${sidebarOpen ? "sidebar-open" : ""}`}>
+      {/* ✅ Sidebar */}
+      <aside className={`sidebar-container ${sidebarOpen ? "open" : ""}`}>
         <Sidebar />
       </aside>
 
+      {/* ✅ Overlay for mobile */}
+      {sidebarOpen && (
+        <div
+          className="sidebar-overlay"
+          onClick={() => setSidebarOpen(false)}
+        ></div>
+      )}
+
       {/* ✅ Main content area */}
-      <div className="main-container d-flex flex-column">
-        {/* ✅ Fixed Header */}
+      <div className="main-container">
+        {/* ✅ Pass toggle function to Header */}
         <header className="header-container">
-          <Header />
+          <Header onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
         </header>
 
-        {/* ✅ Scrollable content */}
-        <main className="content-scroll-area p-4">
+        <main className="content-scroll-area p-3 p-md-4">
           <Routes>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/products" element={<ProductList />} />
             <Route path="/add-product" element={<CreateProduct />} />
-            <Route path="/Settings" element={<SettingsPage/>} />
-
-            <Route path="/Orders" element={<OrdersPage/>} />
+            <Route path="/Settings" element={<SettingsPage />} />
+            <Route path="/Orders" element={<OrdersPage />} />
             <Route path="/Customers" element={<CustomersPage />} />
             <Route path="/logout" element={<Logout />} />
           </Routes>
@@ -67,4 +73,3 @@ const Layout: React.FC = () => {
 };
 
 export default Layout;
-

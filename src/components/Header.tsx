@@ -21,16 +21,19 @@
 
 
 
-
 // src/components/Header.tsx
 import React, { useEffect, useState } from "react";
 import { useTheme } from "../context/ThemeContext";
 import { useGlobalContext } from "../context/globalContext";
 
-const Header: React.FC = () => {
+// ✅ Add props type
+interface HeaderProps {
+  onToggleSidebar?: () => void;
+}
+
+const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
   const { dark, toggle } = useTheme();
   const { orders } = useGlobalContext();
-
   const [dateRange, setDateRange] = useState<string>("");
 
   useEffect(() => {
@@ -59,24 +62,48 @@ const Header: React.FC = () => {
 
   return (
     <header
-      className={`app-header d-flex align-items-center justify-content-between px-4 py-3 ${
+      className={`app-header d-flex flex-wrap align-items-center justify-content-between px-3 py-3 shadow-sm ${
         dark ? "bg-dark text-light" : "bg-light text-dark"
       }`}
+      style={{ position: "sticky", top: 0, zIndex: 1000 }}
     >
-      <div>
-        <h4 className="mb-0 fw-bold">Dashboard</h4>
+      {/* Left Section */}
+      <div className="d-flex align-items-center flex-grow-1 flex-sm-grow-0 gap-2">
+        {/* ✅ Sidebar toggle button (for mobile) */}
+        {onToggleSidebar && (
+          <button
+            className="btn btn-outline-secondary btn-sm d-sm-none"
+            onClick={onToggleSidebar}
+          >
+            <i className="bi bi-list"></i>
+          </button>
+        )}
+        <h5 className="mb-0 fw-bold text-truncate">Dashboard</h5>
       </div>
 
-      <div className="d-flex align-items-center gap-3">
-        <div className="date-range btn btn-outline-secondary btn-sm">
-          {dateRange} <i className="bi bi-chevron-down"></i>
+      {/* Right Section */}
+      <div className="d-flex align-items-center gap-2 mt-2 mt-sm-0 flex-wrap justify-content-end">
+        <div
+          className="date-range btn btn-outline-secondary btn-sm d-flex align-items-center"
+          style={{ whiteSpace: "nowrap" }}
+        >
+          <span className="me-1">{dateRange}</span>
+          <i className="bi bi-chevron-down small"></i>
         </div>
+
         <button
-          className={`btn btn-sm theme-toggle ${
-            dark ? "btn-light" : "btn-dark"
+          className={`btn btn-sm theme-toggle rounded-circle ${
+            dark ? "btn-light text-dark" : "btn-dark text-light"
           }`}
           onClick={toggle}
           aria-label="Toggle theme"
+          style={{
+            width: "36px",
+            height: "36px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
         >
           {dark ? (
             <i className="bi bi-sun-fill"></i>

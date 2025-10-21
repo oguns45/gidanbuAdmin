@@ -46,7 +46,6 @@
 
 
 
-
 import React, { useEffect, useState } from "react";
 import { useGlobalContext } from "../context/globalContext";
 import { useTheme } from "../context/ThemeContext";
@@ -79,7 +78,8 @@ const DashboardPage: React.FC = () => {
       let overallSales = 0;
 
       const sortedOrders = [...orders].sort(
-        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+        (a, b) =>
+          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
       );
 
       const firstOrderDate = new Date(sortedOrders[0].createdAt);
@@ -123,7 +123,6 @@ const DashboardPage: React.FC = () => {
     }
   }, [orders]);
 
-  // Helper to format in millions
   const formatInMillions = (amount: number): string => {
     if (amount >= 1_000_000) {
       return `₦${(amount / 1_000_000).toFixed(2)}M`;
@@ -131,7 +130,6 @@ const DashboardPage: React.FC = () => {
     return `₦${amount.toLocaleString()}`;
   };
 
-  // Theme-based colors
   const bgClass = dark ? "bg-dark text-light" : "bg-light text-dark";
   const cardClass = dark ? "bg-secondary text-light" : "bg-white text-dark";
   const chartCardClass = dark
@@ -142,7 +140,7 @@ const DashboardPage: React.FC = () => {
     <div className={`dashboard-grid min-vh-100 p-3 ${bgClass}`}>
       {/* Top cards */}
       <div className="row g-3 mb-3">
-        <div className="col-md-4">
+        <div className="col-12 col-sm-6 col-lg-4">
           <CardTile
             title="Today's Sales"
             value={`${todaysSales.toLocaleString()} items`}
@@ -150,7 +148,8 @@ const DashboardPage: React.FC = () => {
             className={`${cardClass} shadow rounded-4`}
           />
         </div>
-        <div className="col-md-4">
+
+        <div className="col-12 col-sm-6 col-lg-4">
           <CardTile
             title="Today's Revenue"
             value={formatInMillions(todaysRevenue)}
@@ -158,7 +157,8 @@ const DashboardPage: React.FC = () => {
             className={`${cardClass} shadow rounded-4`}
           />
         </div>
-        <div className="col-md-4">
+
+        <div className="col-12 col-lg-4">
           <CardTile
             title="Total Sales So Far"
             value={formatInMillions(totalRevenue)}
@@ -172,11 +172,13 @@ const DashboardPage: React.FC = () => {
 
       {/* Chart + Most Sold */}
       <div className="row g-3">
-        <div className="col-lg-8">
+        <div className="col-12 col-lg-8">
           <div className={`card p-3 ${chartCardClass}`}>
-            <div className="d-flex justify-content-between align-items-center mb-3">
+            <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
               <div>
-                <h6 className="mb-0 text-uppercase text-muted">Total Revenue</h6>
+                <h6 className="mb-0 text-uppercase text-muted">
+                  Total Revenue
+                </h6>
                 <small
                   className={
                     orders && orders.length > 0
@@ -199,9 +201,8 @@ const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="col-lg-4">
-        <MostSold />
-
+        <div className="col-12 col-lg-4">
+          <MostSold />
         </div>
       </div>
 
