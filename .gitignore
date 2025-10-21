@@ -5,7 +5,7 @@ dist/
 build/
 
 # Environment
-.env
+
 .env.*
 
 # Logs
