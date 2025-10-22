@@ -18,100 +18,42 @@
 
 // export default Header;
 
-
-
-
 // src/components/Header.tsx
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useTheme } from "../context/ThemeContext";
-import { useGlobalContext } from "../context/globalContext";
+import { List } from "lucide-react";
 
-// ✅ Add props type
 interface HeaderProps {
-  onToggleSidebar?: () => void;
+  onToggleSidebar: () => void;
 }
 
 const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
   const { dark, toggle } = useTheme();
-  const { orders } = useGlobalContext();
-  const [dateRange, setDateRange] = useState<string>("");
-
-  useEffect(() => {
-    if (orders && orders.length > 0) {
-      const sorted = [...orders].sort(
-        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-      );
-      const firstOrderDate = new Date(sorted[0].createdAt);
-      const today = new Date();
-      const formatDate = (d: Date) =>
-        d.toLocaleDateString("en-GB", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        });
-      setDateRange(`${formatDate(firstOrderDate)} - ${formatDate(today)}`);
-    } else {
-      const today = new Date().toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      });
-      setDateRange(`N/A - ${today}`);
-    }
-  }, [orders]);
 
   return (
     <header
-      className={`app-header d-flex flex-wrap align-items-center justify-content-between px-3 py-3 shadow-sm ${
+      className={`header d-flex align-items-center justify-content-between px-3 py-2 ${
         dark ? "bg-dark text-light" : "bg-light text-dark"
       }`}
-      style={{ position: "sticky", top: 0, zIndex: 1000 }}
     >
-      {/* Left Section */}
-      <div className="d-flex align-items-center flex-grow-1 flex-sm-grow-0 gap-2">
-        {/* ✅ Sidebar toggle button (for mobile) */}
-        {onToggleSidebar && (
-          <button
-            className="btn btn-outline-secondary btn-sm d-sm-none"
-            onClick={onToggleSidebar}
-          >
-            <i className="bi bi-list"></i>
-          </button>
-        )}
-        <h5 className="mb-0 fw-bold text-truncate">Dashboard</h5>
-      </div>
+      {/* ✅ Hamburger Menu (visible on mobile) */}
+      <button
+        className="btn d-lg-none"
+        onClick={onToggleSidebar}
+        aria-label="Toggle Sidebar"
+      >
+        <List size={24} />
+      </button>
 
-      {/* Right Section */}
-      <div className="d-flex align-items-center gap-2 mt-2 mt-sm-0 flex-wrap justify-content-end">
-        <div
-          className="date-range btn btn-outline-secondary btn-sm d-flex align-items-center"
-          style={{ whiteSpace: "nowrap" }}
-        >
-          <span className="me-1">{dateRange}</span>
-          <i className="bi bi-chevron-down small"></i>
-        </div>
+      <h5 className="fw-bold mb-0">Dashboard</h5>
 
-        <button
-          className={`btn btn-sm theme-toggle rounded-circle ${
-            dark ? "btn-light text-dark" : "btn-dark text-light"
-          }`}
-          onClick={toggle}
-          aria-label="Toggle theme"
-          style={{
-            width: "36px",
-            height: "36px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          {dark ? (
-            <i className="bi bi-sun-fill"></i>
-          ) : (
-            <i className="bi bi-moon-fill"></i>
-          )}
-        </button>
-      </div>
+      {/* ✅ Theme Toggle */}
+      <button
+        className={`btn btn-sm ${dark ? "btn-light" : "btn-dark"}`}
+        onClick={toggle}
+      >
+        {dark ? <i className="bi bi-sun-fill"></i> : <i className="bi bi-moon-fill"></i>}
+      </button>
     </header>
   );
 };

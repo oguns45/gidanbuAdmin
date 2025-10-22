@@ -1,122 +1,135 @@
-:root {
-  --primary-color: #0047ff;
-  --primary-hover: #0039cc;
-  --dark-bg: #0d1117;
-  --dark-sidebar: #111827;
-  --dark-text: #e5e7eb;
-  --light-bg: #f9fafb;
-  --light-sidebar: #ffffff;
-  --light-text: #111827;
-}
+/* src/components/Layout.css */
 
-/* ✅ Layout containers */
-.layout-container {
-  display: flex;
+/* wrapper */
+.layout-wrapper {
   height: 100vh;
   width: 100%;
   overflow: hidden;
-  position: relative;
 }
 
-/* ✅ Sidebar */
-.sidebar-container {
+/* header stays on top */
+.app-header {
   position: fixed;
   top: 0;
   left: 0;
-  width: 250px;
+  right: 0;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  z-index: 1100;
+}
+
+/* sidebar base */
+.sidebar {
+  top: 0;
+  left: 0;
   height: 100vh;
   overflow-y: auto;
-  z-index: 1000;
-  background: var(--light-sidebar);
-  transition: transform 0.3s ease, background 0.3s ease;
 }
 
-/* ✅ Sidebar hidden on mobile */
-@media (max-width: 768px) {
-  .sidebar-container {
-    transform: translateX(-100%);
-  }
-
-  .sidebar-container.open {
-    transform: translateX(0);
-  }
-
-  /* ✅ Overlay for mobile sidebar */
-  .sidebar-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.4);
-    z-index: 900;
-  }
-}
-
-/* ✅ Main area */
+/* Main wrapper */
 .main-container {
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  flex: 1;
+  flex-grow: 1;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
   transition: margin-left 0.3s ease;
 }
 
-/* ✅ Desktop: Sidebar visible */
-@media (min-width: 769px) {
-  .main-container {
+/* Prevent horizontal scroll on the entire page */
+html, body {
+  width: 100%;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+
+
+/* Desktop: sidebar visible, shift main content */
+@media (min-width: 768px) {
+  .sidebar {
+    transform: translateX(0) !important; /* always visible on desktop */
+    position: fixed;
+    width: 250px;
+  }
+  main {
     margin-left: 250px;
+    padding: 1.5rem;
+  }
+  .sidebar-backdrop {
+    display: none;
   }
 }
 
-/* ✅ Header */
-.header-container {
-  position: fixed;
-  top: 0;
-  right: 0;
-  left: 250px;
-  height: 60px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  z-index: 999;
-  background: #fff;
-  transition: left 0.3s ease;
+/* Mobile: sidebar hidden by default; show via transform (handled inline by style) */
+@media (max-width: 767.98px) {
+  .sidebar {
+    width: 260px;
+    position: fixed;
+    z-index: 1050;
+    /* transform is controlled inline in component for open/closed state */
+  }
+  main {
+    margin-left: 0;
+  }
 }
 
-/* ✅ Mobile Header spans full width */
-@media (max-width: 768px) {
-  .header-container {
+/* make sure body content doesn't scroll when a modal/backdrop is open (optional) */
+.sidebar-backdrop {
+  pointer-events: auto;
+}
+
+/* helper for nicer visuals */
+.nav-link.active {
+  background-color: var(--bs-primary, #0047ff) !important;
+  color: #fff !important;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+/* Sidebar (Desktop Default) */
+.sidebar-container {
+  width: 250px;
+  transition: all 0.3s ease;
+  background-color: #1f1f1f;
+  color: white;
+}
+
+/* Sidebar Hidden on Mobile */
+
+/* Sidebar (Desktop Default) */
+.sidebar-container {
+  width: 250px;
+  transition: all 0.3s ease;
+  background-color: #1f1f1f;
+  color: white;
+}
+
+/* Sidebar Hidden on Mobile */
+@media (max-width: 991px) {
+  .sidebar-container {
+    position: fixed;
+    top: 0;
+    left: -260px;
+    height: 100vh;
+    width: 250px;
+    z-index: 1050;
+    transition: left 0.3s ease-in-out;
+  }
+
+  .sidebar-container.open {
     left: 0;
   }
-}
 
-/* ✅ Scrollable content */
-.content-scroll-area {
-  margin-top: 60px;
-  height: calc(100vh - 60px);
-  overflow-y: auto;
-  background: var(--light-bg);
-  transition: background 0.3s ease, color 0.3s ease;
-}
-
-/* ✅ Scrollbar styling */
-.content-scroll-area::-webkit-scrollbar {
-  width: 6px;
-}
-.content-scroll-area::-webkit-scrollbar-thumb {
-  background: var(--primary-color);
-  border-radius: 3px;
-}
-
-/* ✅ Dark/Light Mode support */
-body.dark .sidebar-container {
-  background: var(--dark-sidebar);
-  color: var(--dark-text);
-}
-body.dark .header-container {
-  background: var(--dark-bg);
-  color: var(--dark-text);
-}
-body.dark .content-scroll-area {
-  background: var(--dark-bg);
-  color: var(--dark-text);
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1040;
+  }
 }

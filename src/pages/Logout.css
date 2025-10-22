@@ -1,0 +1,58 @@
+/* src/pages/Logout.css */
+
+/* Ensure content fits nicely on mobile */
+.logout-container {
+    padding: 1rem;
+    text-align: center;
+  }
+  
+  /* Center modal properly */
+  .logout-modal {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 400px;
+    width: 90%; /* ✅ Responsive width */
+    border-radius: 15px;
+    z-index: 2;
+  }
+  
+  /* Overlay */
+  .logout-overlay {
+    z-index: 1;
+    backdrop-filter: blur(3px);
+  }
+  
+  /* Default view */
+  .logout-main button {
+    font-size: 1rem;
+  }
+  
+  /* ✅ Mobile optimization */
+  @media (max-width: 576px) {
+    .logout-modal {
+      width: 90%;
+      padding: 1rem;
+    }
+  
+    .logout-modal h5 {
+      font-size: 1rem;
+    }
+  
+    .logout-modal p {
+      font-size: 0.9rem;
+    }
+  
+    .logout-main h3 {
+      font-size: 1.25rem;
+    }
+  
+    .logout-main p {
+      font-size: 0.95rem;
+    }
+  
+    .logout-main button {
+      width: 100%;
+    }
+  }
+  

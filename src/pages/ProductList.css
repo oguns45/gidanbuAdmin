@@ -1,0 +1,55 @@
+/* General container */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: #111;
+    border-radius: 10px;
+  }
+  
+  /* Table responsiveness */
+  .table {
+    min-width: 700px; /* ensures columns are readable on scroll */
+    border-collapse: collapse;
+  }
+  
+  /* Table cell adjustments for mobile */
+  .table th,
+  .table td {
+    white-space: nowrap;
+    vertical-align: middle;
+    font-size: 0.9rem;
+  }
+  
+  /* On smaller screens, reduce spacing */
+  @media (max-width: 768px) {
+    .table th,
+    .table td {
+      font-size: 0.8rem;
+      padding: 0.4rem;
+    }
+  
+    .table img {
+      width: 32px !important;
+      height: 32px !important;
+    }
+  
+    .pagination .page-link {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8rem;
+    }
+  
+    .modal-dialog {
+      max-width: 95%;
+      margin: auto;
+    }
+  }
+  
+  /* Scrollbar for mobile */
+  .table-container::-webkit-scrollbar {
+    height: 6px;
+  }
+  .table-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 5px;
+  }
+  

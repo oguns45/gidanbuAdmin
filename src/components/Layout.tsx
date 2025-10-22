@@ -17,7 +17,15 @@
 //   );
 // };
 
+
+
+
+
+
+
+
 // export default Layout;
+// src/components/Layout.tsx
 import React, { useState } from "react";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
@@ -34,26 +42,29 @@ import CustomersPage from "./CustomersPage";
 const Layout: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const toggleSidebar = () => setSidebarOpen((prev) => !prev);
+  const closeSidebar = () => setSidebarOpen(false);
+
   return (
     <div className={`layout-container ${sidebarOpen ? "sidebar-open" : ""}`}>
       {/* ✅ Sidebar */}
       <aside className={`sidebar-container ${sidebarOpen ? "open" : ""}`}>
-        <Sidebar />
+        <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
       </aside>
 
       {/* ✅ Overlay for mobile */}
       {sidebarOpen && (
         <div
-          className="sidebar-overlay"
-          onClick={() => setSidebarOpen(false)}
+          className="sidebar-overlay d-lg-none"
+          onClick={closeSidebar}
         ></div>
       )}
 
       {/* ✅ Main content area */}
       <div className="main-container">
-        {/* ✅ Pass toggle function to Header */}
+        {/* ✅ Header receives the toggle function */}
         <header className="header-container">
-          <Header onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
+          <Header onToggleSidebar={toggleSidebar} />
         </header>
 
         <main className="content-scroll-area p-3 p-md-4">
@@ -61,9 +72,9 @@ const Layout: React.FC = () => {
             <Route path="/" element={<DashboardPage />} />
             <Route path="/products" element={<ProductList />} />
             <Route path="/add-product" element={<CreateProduct />} />
-            <Route path="/Settings" element={<SettingsPage />} />
-            <Route path="/Orders" element={<OrdersPage />} />
-            <Route path="/Customers" element={<CustomersPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/customers" element={<CustomersPage />} />
             <Route path="/logout" element={<Logout />} />
           </Routes>
         </main>

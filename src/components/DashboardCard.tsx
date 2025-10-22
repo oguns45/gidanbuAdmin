@@ -23,3 +23,4 @@ const DashboardCard: React.FC<Props> = ({ title, value, subText }) => {
 };
 
 export default DashboardCard;
+

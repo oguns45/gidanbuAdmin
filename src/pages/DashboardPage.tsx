@@ -45,7 +45,6 @@
 
 
 
-
 import React, { useEffect, useState } from "react";
 import { useGlobalContext } from "../context/globalContext";
 import { useTheme } from "../context/ThemeContext";
@@ -217,3 +216,4 @@ const DashboardPage: React.FC = () => {
 };
 
 export default DashboardPage;
+

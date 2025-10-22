@@ -88,11 +88,17 @@
 // export default ProductList;
 
 
+
+
+
+
+
 import { useGlobalContext } from "../context/globalContext";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Trash, Star, Edit } from "lucide-react";
 import { Modal, Button, Form } from "react-bootstrap";
+import "./ProductList.css"; // ✅ Add this import
 
 const ProductList: React.FC = () => {
   const { products, getProducts, deleteProduct, toggleFeaturedProduct, updateProduct } = useGlobalContext();
@@ -107,29 +113,24 @@ const ProductList: React.FC = () => {
     getProducts();
   }, [getProducts]);
 
-  // Remove duplicates
   const uniqueProducts = Array.from(
     new Map(products.map((product) => [`${product._id}-${product.name}`, product])).values()
   );
 
-  // Pagination logic
   const totalPages = Math.ceil(uniqueProducts.length / productsPerPage);
   const startIndex = (currentPage - 1) * productsPerPage;
   const currentProducts = uniqueProducts.slice(startIndex, startIndex + productsPerPage);
 
-  // Open edit modal
   const handleEdit = (product: any) => {
     setSelectedProduct({ ...product });
     setShowModal(true);
   };
 
-  // Handle edit form changes
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setSelectedProduct((prev: any) => ({ ...prev, [name]: value }));
   };
 
-  // Handle product update
   const handleUpdate = async () => {
     if (!selectedProduct) return;
     await updateProduct(selectedProduct);
@@ -139,77 +140,74 @@ const ProductList: React.FC = () => {
   return (
     <>
       <motion.div
-        className="bg-dark shadow-lg rounded-lg overflow-hidden mx-auto"
+        className="bg-dark shadow-lg rounded-lg overflow-hidden mx-auto p-2 p-md-4"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8 }}
       >
-        <table className="table table-bordered table-striped text-white">
-          <thead className="bg-secondary">
-            <tr>
-              <th scope="col">Product</th>
-              <th scope="col">Price</th>
-              <th scope="col">Category</th>
-              <th scope="col">Featured</th>
-              <th scope="col">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="bg-dark">
-            {currentProducts.map((product, index) => (
-              <tr key={`${product._id}-${index}`} className="hover-table">
-                <td>
-                  <div className="d-flex align-items-center">
-                    <img
-                      className="rounded-circle me-3"
-                      src={product.image}
-                      alt={product.name}
-                      style={{ width: "40px", height: "40px", objectFit: "cover" }}
-                    />
-                    <div className="text-sm fw-bold">{product.name}</div>
-                  </div>
-                </td>
-                <td>₦{product.price.toFixed(2)}</td>
-                <td>{product.category}</td>
-                <td>
-                  <button
-                    onClick={() => toggleFeaturedProduct(product._id.toString())}
-                    className={`btn btn-sm rounded-circle ${
-                      product.isFeatured ? "btn-warning" : "btn-secondary"
-                    }`}
-                  >
-                    <Star className="h-5 w-5" />
-                  </button>
-                </td>
-                <td>
-                  <div className="d-flex gap-2">
-                    <button
-                      onClick={() => handleEdit(product)}
-                      className="btn btn-sm btn-info"
-                    >
-                      <Edit className="h-5 w-5" />
-                    </button>
-                    <button
-                      onClick={() => deleteProduct(product._id.toString())}
-                      className="btn btn-sm btn-danger"
-                    >
-                      <Trash className="h-5 w-5" />
-                    </button>
-                  </div>
-                </td>
+        {/* ✅ Responsive table wrapper */}
+        <div className="table-container">
+          <table className="table table-bordered table-striped text-white">
+            <thead className="bg-secondary">
+              <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Category</th>
+                <th>Featured</th>
+                <th>Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="bg-dark">
+              {currentProducts.map((product, index) => (
+                <tr key={`${product._id}-${index}`}>
+                  <td>
+                    <div className="d-flex align-items-center">
+                      <img
+                        className="rounded-circle me-2"
+                        src={product.image}
+                        alt={product.name}
+                        style={{ width: "40px", height: "40px", objectFit: "cover" }}
+                      />
+                      <span className="fw-semibold">{product.name}</span>
+                    </div>
+                  </td>
+                  <td>₦{product.price.toFixed(2)}</td>
+                  <td>{product.category}</td>
+                  <td>
+                    <button
+                      onClick={() => toggleFeaturedProduct(product._id.toString())}
+                      className={`btn btn-sm rounded-circle ${
+                        product.isFeatured ? "btn-warning" : "btn-secondary"
+                      }`}
+                    >
+                      <Star className="h-5 w-5" />
+                    </button>
+                  </td>
+                  <td>
+                    <div className="d-flex gap-2">
+                      <button onClick={() => handleEdit(product)} className="btn btn-sm btn-info">
+                        <Edit className="h-5 w-5" />
+                      </button>
+                      <button
+                        onClick={() => deleteProduct(product._id.toString())}
+                        className="btn btn-sm btn-danger"
+                      >
+                        <Trash className="h-5 w-5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-        {/* Pagination controls */}
+        {/* Pagination */}
         <div className="d-flex justify-content-center my-3">
           <nav>
             <ul className="pagination">
               {[...Array(totalPages)].map((_, i) => (
-                <li
-                  key={i}
-                  className={`page-item ${i + 1 === currentPage ? "active" : ""}`}
-                >
+                <li key={i} className={`page-item ${i + 1 === currentPage ? "active" : ""}`}>
                   <button className="page-link" onClick={() => setCurrentPage(i + 1)}>
                     {i + 1}
                   </button>
@@ -230,11 +228,7 @@ const ProductList: React.FC = () => {
             <Form>
               <Form.Group className="mb-3">
                 <Form.Label>Name</Form.Label>
-                <Form.Control
-                  name="name"
-                  value={selectedProduct.name}
-                  onChange={handleChange}
-                />
+                <Form.Control name="name" value={selectedProduct.name} onChange={handleChange} />
               </Form.Group>
 
               <Form.Group className="mb-3">

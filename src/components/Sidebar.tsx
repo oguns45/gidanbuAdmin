@@ -70,8 +70,7 @@
 
 
 
-
-
+// src/components/Sidebar.tsx
 import React from "react";
 import { NavLink } from "react-router-dom";
 import {
@@ -85,112 +84,101 @@ import {
   LogOut,
 } from "lucide-react";
 
-const Sidebar: React.FC = () => {
+interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => {
   return (
-    <div className="sidebar bg-dark text-white vh-100 p-3">
-      <h4 className="mb-4 fw-bold text-uppercase">Gidanbu</h4>
+    <>
+      {/* Backdrop for mobile when sidebar open */}
+      {isOpen && (
+        <div
+          className="sidebar-backdrop d-md-none position-fixed top-0 start-0 w-100 h-100"
+          style={{ background: "rgba(0,0,0,0.45)", zIndex: 1040 }}
+          onClick={onClose}
+        />
+      )}
 
-      <ul className="nav flex-column">
-        <li className="nav-item mb-2">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `nav-link d-flex align-items-center text-white ${
-                isActive ? "active bg-secondary rounded" : ""
-              }`
-            }
-          >
-            <BarChart2 className="me-2" size={18} />
-            Dashboard
-          </NavLink>
-        </li>
+      <aside
+        className="sidebar p-3 position-fixed top-0 start-0 vh-100 bg-dark text-white"
+        style={{
+          width: 250,
+          zIndex: 1050,
+          transform: isOpen ? "translateX(0)" : "translateX(-100%)",
+          transition: "transform 280ms ease",
+        }}
+      >
+        <h4 className="mb-4 fw-bold text-uppercase">Gidanbu</h4>
 
-        <li className="nav-item mb-2">
-          <NavLink
-            to="/products"
-            className={({ isActive }) =>
-              `nav-link d-flex align-items-center text-white ${
-                isActive ? "active bg-secondary rounded" : ""
-              }`
-            }
-          >
-            <ShoppingBag className="me-2" size={18} />
-            Products
-          </NavLink>
-        </li>
+        <ul className="nav flex-column">
+          <li className="nav-item mb-2">
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) =>
+                `nav-link d-flex align-items-center text-white ${
+                  isActive ? "active bg-secondary rounded" : ""
+                }`
+              }
+              onClick={onClose}
+            >
+              <BarChart2 className="me-2" size={18} />
+              Dashboard
+            </NavLink>
+          </li>
 
-        {/* ✅ Add Product */}
-        <li className="nav-item mb-2">
-          <NavLink
-            to="/add-product"
-            className={({ isActive }) =>
-              `nav-link d-flex align-items-center text-white ${
-                isActive ? "active bg-secondary rounded" : ""
-              }`
-            }
-          >
-            <PlusSquare className="me-2" size={18} />
-            Add Product
-          </NavLink>
-        </li>
+          <li className="nav-item mb-2">
+            <NavLink to="/products" className={({ isActive }) =>
+                `nav-link d-flex align-items-center text-white ${isActive ? "active bg-secondary rounded" : ""}`
+              } onClick={onClose}>
+              <ShoppingBag className="me-2" size={18} /> Products
+            </NavLink>
+          </li>
 
-        {/* ✅ Orders */}
-        <li className="nav-item mb-2">
-          <NavLink
-            to="/Orders"
-            className={({ isActive }) =>
-              `nav-link d-flex align-items-center text-white ${
-                isActive ? "active bg-secondary rounded" : ""
-              }`
-            }
-          >
-            <ClipboardList className="me-2" size={18} />
-            Orders
-          </NavLink>
-        </li>
+          <li className="nav-item mb-2">
+            <NavLink to="/add-product" className={({ isActive }) =>
+                `nav-link d-flex align-items-center text-white ${isActive ? "active bg-secondary rounded" : ""}`
+              } onClick={onClose}>
+              <PlusSquare className="me-2" size={18} /> Add Product
+            </NavLink>
+          </li>
 
-        <li className="nav-item mb-2">
-          <NavLink
-            to="/Customers"
-            className="nav-link d-flex align-items-center text-white"
-          >
-            <Users className="me-2" size={18} />
-            Customers
-          </NavLink>
-        </li>
+          <li className="nav-item mb-2">
+            <NavLink to="/orders" className={({ isActive }) =>
+                `nav-link d-flex align-items-center text-white ${isActive ? "active bg-secondary rounded" : ""}`
+              } onClick={onClose}>
+              <ClipboardList className="me-2" size={18} /> Orders
+            </NavLink>
+          </li>
 
-        <li className="nav-item mb-2">
-          <NavLink
-            to="/messages"
-            className="nav-link d-flex align-items-center text-white"
-          >
-            <MessageSquare className="me-2" size={18} />
-            Messages
-          </NavLink>
-        </li>
+          <li className="nav-item mb-2">
+            <NavLink to="/customers" className="nav-link d-flex align-items-center text-white" onClick={onClose}>
+              <Users className="me-2" size={18} /> Customers
+            </NavLink>
+          </li>
 
-        <li className="nav-item mb-2">
-          <NavLink
-            to="/settings"
-            className="nav-link d-flex align-items-center text-white"
-          >
-            <Settings className="me-2" size={18} />
-            Settings
-          </NavLink>
-        </li>
+          <li className="nav-item mb-2">
+            <NavLink to="/messages" className="nav-link d-flex align-items-center text-white" onClick={onClose}>
+              <MessageSquare className="me-2" size={18} /> Messages
+            </NavLink>
+          </li>
 
-        <li className="nav-item mb-2">
-          <NavLink
-            to="/logout"
-            className="nav-link d-flex align-items-center text-white"
-          >
-            <LogOut className="me-2" size={18} />
-            Logout
-          </NavLink>
-        </li>
-      </ul>
-    </div>
+          <li className="nav-item mb-2">
+            <NavLink to="/settings" className="nav-link d-flex align-items-center text-white" onClick={onClose}>
+              <Settings className="me-2" size={18} /> Settings
+            </NavLink>
+          </li>
+
+          <li className="nav-item mb-2 mt-auto">
+            <NavLink to="/logout" className="nav-link d-flex align-items-center text-white" onClick={onClose}>
+              <LogOut className="me-2" size={18} /> Logout
+            </NavLink>
+          </li>
+        </ul>
+      </aside>
+    </>
   );
 };
 

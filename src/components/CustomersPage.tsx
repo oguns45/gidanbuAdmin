@@ -19,7 +19,7 @@ const CustomersPage: React.FC = () => {
   useEffect(() => {
     let mounted = true;
     const load = async () => {
-      if (mounted) setLoading(true);
+      // if (mounted) setLoading(true);
       await getAllUsers();
       if (mounted) setLoading(false);
     };
