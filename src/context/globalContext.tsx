@@ -10,9 +10,7 @@ import { IOrder } from "../utils/interface";
 import { jwtDecode } from "jwt-decode";
 import axiosInstance from "../utils/axiosInstance"; // Adjust the path accordingly
 
-
-
-const BASE_URL = "https://gidanbu-backend.onrender.com/api";
+const BASE_URL = "http://localhost:5000/api";
 
 interface User { 
   _id: string;

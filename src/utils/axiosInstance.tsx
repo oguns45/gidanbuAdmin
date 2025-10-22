@@ -64,6 +64,7 @@ import jwt_decode from "jwt-decode";
 
 const axiosInstance = axios.create({
   baseURL: "https://gidanbu-backend.onrender.com/api", // Base URL for all requests
+  // baseURL: "http://localhost:5000/api", 
 });
 
 // Function to refresh the access token

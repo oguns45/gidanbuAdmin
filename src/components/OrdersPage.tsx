@@ -26,7 +26,7 @@ const OrdersPage: React.FC = () => {
     loadOrders();
   }, [getOrders]);
 
-  // 🔹 Sort by status and created date
+  // 🔹 Sort by payment status and created date
   const sortedOrders = useMemo(() => {
     const orderRank = (status: string) => {
       switch (status?.toLowerCase()) {
@@ -34,7 +34,7 @@ const OrdersPage: React.FC = () => {
           return 0;
         case "approved":
           return 1;
-        case "declined":
+        case "rejected":
           return 2;
         default:
           return 3;
@@ -42,7 +42,7 @@ const OrdersPage: React.FC = () => {
     };
 
     return [...(orders || [])].sort((a, b) => {
-      const rankDiff = orderRank(a.orderStatus) - orderRank(b.orderStatus);
+      const rankDiff = orderRank(a.paymentStatus) - orderRank(b.paymentStatus);
       if (rankDiff !== 0) return rankDiff;
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
@@ -68,16 +68,14 @@ const OrdersPage: React.FC = () => {
     }
   };
 
-  // 🔹 Status badge color
+  // 🔹 Payment status badge color
   const statusClass = (status: string) => {
     switch (status?.toLowerCase()) {
       case "approved":
-      case "delivered":
         return "badge bg-success";
       case "pending":
         return "badge bg-warning text-dark";
-      case "declined":
-      case "canceled":
+      case "rejected":
         return "badge bg-danger";
       default:
         return "badge bg-secondary";
@@ -86,11 +84,11 @@ const OrdersPage: React.FC = () => {
 
   // 🔹 Counts
   const approvedCount =
-    orders?.filter((o) => o.orderStatus?.toLowerCase() === "approved").length || 0;
+    orders?.filter((o) => o.paymentStatus?.toLowerCase() === "approved").length || 0;
   const pendingCount =
-    orders?.filter((o) => o.orderStatus?.toLowerCase() === "pending").length || 0;
+    orders?.filter((o) => o.paymentStatus?.toLowerCase() === "pending").length || 0;
   const declinedCount =
-    orders?.filter((o) => o.orderStatus?.toLowerCase() === "declined").length || 0;
+    orders?.filter((o) => o.paymentStatus?.toLowerCase() === "rejected").length || 0;
 
   // 🔹 Theme-based styles
   const bgClass = dark ? "bg-dark text-light" : "bg-light text-dark";
@@ -174,8 +172,8 @@ const OrdersPage: React.FC = () => {
                       <th>Address</th>
                       <th>Items</th>
                       <th>Total</th>
-                      <th>Status</th>
-                      <th>Payment</th>
+                      <th>Payment Status</th>
+                      <th>Order Status</th>
                       <th>Date</th>
                       <th>Action</th>
                     </tr>
@@ -226,11 +224,11 @@ const OrdersPage: React.FC = () => {
                             ₦{o.totalAmount.toLocaleString()}
                           </td>
                           <td>
-                            <span className={statusClass(o.orderStatus)}>
-                              {o.orderStatus}
+                            <span className={statusClass(o.paymentStatus)}>
+                              {o.paymentStatus || "pending"}
                             </span>
                           </td>
-                          <td>{o.paymentStatus}</td>
+                          <td>{o.orderStatus || "N/A"}</td>
                           <td>
                             {new Date(o.createdAt).toLocaleDateString()}
                           </td>
@@ -254,7 +252,7 @@ const OrdersPage: React.FC = () => {
                                       setLoading(true);
                                       try {
                                         await approveOrder(o._id);
-                                        await getOrders(); // ✅ Refresh after approve
+                                        await getOrders();
                                       } finally {
                                         setLoading(false);
                                       }
@@ -270,7 +268,7 @@ const OrdersPage: React.FC = () => {
                                       setLoading(true);
                                       try {
                                         await declineOrder(o._id);
-                                        await getOrders(); // ✅ Refresh after decline
+                                        await getOrders();
                                       } finally {
                                         setLoading(false);
                                       }
