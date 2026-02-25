@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { FaUser, FaLock } from "react-icons/fa";
 import axios from "axios";
 import "bootstrap/dist/css/bootstrap.min.css";
-import gidambuLogo from "../assets/gidambu_logo.jpeg";
+import gidambuLogo from "../assets/gidambu_logo.jpeg";    
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState("");

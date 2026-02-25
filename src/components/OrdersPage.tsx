@@ -5,26 +5,52 @@ import { IOrders, IShippingAddress } from "../utils/interface";
 import { CheckCircle, XCircle, Clock, RefreshCcw } from "lucide-react";
 
 const OrdersPage: React.FC = () => {
-  const { orders, getOrders, approveOrder, declineOrder } = useGlobalContext();
+  const { orders, getOrders, approveOrder, declineOrder, updateOrderStatus } = useGlobalContext();
   const { dark } = useTheme();
   const [loading, setLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [countdown, setCountdown] = useState(15);
   const ordersPerPage = 20;
 
-  // 🔹 Load orders on mount
+/* ===============================
+     🔁 AUTO REFRESH WITH COUNTDOWN
+  =============================== */
+
+
+  const refreshOrders = async () => {
+    try {
+      const response = await getOrders();
+    } catch (err) {
+      console.error("Auto refresh failed");
+    }
+  };
   useEffect(() => {
-    const loadOrders = async () => {
-      if (!orders || orders.length === 0) setLoading(true);
-      try {
-        await getOrders();
-      } catch (err) {
-        console.error("Failed to fetch orders:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadOrders();
-  }, [getOrders]);
+    const interval = setInterval(async () => {
+      setCountdown((prev) => {
+        if (prev === 1) {
+          refreshOrders();
+          return 15;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  
+  /* ===============================
+     🔹 INITIAL LOAD
+  =============================== */
+useEffect(() => {
+  const loadOrders = async () => {
+    setLoading(true);
+    await getOrders();
+    setLoading(false);
+  };
+  loadOrders();
+}, []); // ✅ REMOVE getOrders
+
 
   // 🔹 Sort by payment status and created date
   const sortedOrders = useMemo(() => {
@@ -97,24 +123,34 @@ const OrdersPage: React.FC = () => {
     : "bg-white text-dark border-0 shadow-sm";
   const tableHeaderClass = dark ? "table-dark" : "table-light";
 
+  
+  const orderStatuses = [ 
+    "shipped", 
+    "delivered", 
+    "cancelled",
+    "processing",
+    
+    "delivered",
+  ];
+
   return (
     <div className={`container-fluid py-4 min-vh-100 ${bgClass}`}>
       {/* HEADER */}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h3 className="fw-bold">Orders</h3>
-        <button
-          className={`btn ${
-            dark ? "btn-outline-light" : "btn-outline-secondary"
-          } d-flex align-items-center`}
-          onClick={handleRefresh}
-          disabled={loading}
-        >
-          <RefreshCcw
-            size={18}
-            className={`me-2 ${loading ? "animate-spin" : ""}`}
-          />
-          {loading ? "Refreshing..." : "Refresh"}
-        </button>
+        <div className="d-flex align-items-center gap-3">
+          <span className="small text-muted">
+            Auto refresh in {countdown}s
+          </span>
+
+          <button
+            className="btn btn-outline-secondary btn-sm d-flex align-items-center"
+            onClick={getOrders}
+          >
+            <RefreshCcw size={16} className="me-1" />
+            Refresh
+          </button>
+        </div>
       </div>
 
       {/* STATUS SUMMARY */}
@@ -175,7 +211,7 @@ const OrdersPage: React.FC = () => {
                       <th>Payment Status</th>
                       <th>Order Status</th>
                       <th>Date</th>
-                      <th>Action</th>
+                      
                     </tr>
                   </thead>
                   <tbody>
@@ -223,63 +259,73 @@ const OrdersPage: React.FC = () => {
                           <td className="fw-bold text-success">
                             ₦{o.totalAmount.toLocaleString()}
                           </td>
-                          <td>
-                            <span className={statusClass(o.paymentStatus)}>
-                              {o.paymentStatus || "pending"}
-                            </span>
-                          </td>
-                          <td>{o.orderStatus || "N/A"}</td>
-                          <td>
-                            {new Date(o.createdAt).toLocaleDateString()}
-                          </td>
-                          <td>
-                            <div className="dropdown">
-                              <button
-                                className={`btn btn-sm ${
-                                  dark
-                                    ? "btn-outline-light"
-                                    : "btn-outline-secondary"
-                                } dropdown-toggle`}
-                                data-bs-toggle="dropdown"
+
+                          {/* ===============================
+                                💳 PAYMENT STATUS
+                            ================================ */}
+                            <td>
+                              {o.paymentStatus?.toLowerCase() === "approved" ||
+                              o.paymentStatus?.toLowerCase() === "rejected" ? (
+                                <span className={statusClass(o.paymentStatus)}>
+                                  {o.paymentStatus}
+                                </span>
+                              ) : (
+                                <div className="dropdown">
+                                  <button
+                                    className="btn btn-sm btn-warning dropdown-toggle"
+                                    data-bs-toggle="dropdown"
+                                  >
+                                    Pending
+                                  </button>
+                                  <ul className="dropdown-menu">
+                                    <li>
+                                      <button
+                                        className="dropdown-item text-success"
+                                        onClick={() => approveOrder(o._id)}
+                                      >
+                                        Approve
+                                      </button>
+                                    </li>
+                                    <li>
+                                      <button
+                                        className="dropdown-item text-danger"
+                                        onClick={() => declineOrder(o._id)}
+                                      >
+                                        Decline
+                                      </button>
+                                    </li>
+                                  </ul>
+                                </div>
+                              )}
+                            </td>
+
+                            {/* ===============================
+                                📦 ORDER STATUS DROPDOWN
+                            ================================ */}
+                            <td>
+                              <select
+                                className="form-select form-select-sm"
+                                value={o.orderStatus || "processing"}
+                                disabled={o.paymentStatus?.toLowerCase() !== "approved"}
+                                onChange={(e) =>
+                                  updateOrderStatus(o._id, e.target.value)
+                                }
                               >
-                                Actions
-                              </button>
-                              <ul className="dropdown-menu dropdown-menu-end shadow-sm">
-                                <li>
-                                  <button
-                                    className="dropdown-item text-success"
-                                    onClick={async () => {
-                                      setLoading(true);
-                                      try {
-                                        await approveOrder(o._id);
-                                        await getOrders();
-                                      } finally {
-                                        setLoading(false);
-                                      }
-                                    }}
-                                  >
-                                    Approve
-                                  </button>
-                                </li>
-                                <li>
-                                  <button
-                                    className="dropdown-item text-danger"
-                                    onClick={async () => {
-                                      setLoading(true);
-                                      try {
-                                        await declineOrder(o._id);
-                                        await getOrders();
-                                      } finally {
-                                        setLoading(false);
-                                      }
-                                    }}
-                                  >
-                                    Decline
-                                  </button>
-                                </li>
-                              </ul>
-                            </div>
-                          </td>
+                                {orderStatuses.map((status) => (
+                                  <option key={status} value={status}>
+                                    {status}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+
+                            {/* DATE */}
+                            <td>
+                              {new Date(o.createdAt).toLocaleDateString()}
+                            </td>
+     
+                          
+                          
                         </tr>
                       );
                     })}
@@ -342,3 +388,10 @@ const OrdersPage: React.FC = () => {
 };
 
 export default OrdersPage;
+
+
+
+
+
+
+

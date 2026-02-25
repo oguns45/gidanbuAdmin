@@ -71,6 +71,7 @@ interface GlobalContextType {
   getMyOrders: () => Promise<void>;
   approveOrder: (id: string) => Promise<void>;
   declineOrder: (id: string) => Promise<void>;
+  updateOrderStatus: (id: string, status: string) => Promise<void>;
   orders: IOrder[];
   myOrders: IOrder[];
   
@@ -388,9 +389,31 @@ const getOrders = async (): Promise<void> => {
     setOrders(ordersData);
   } catch (error: any) {
     console.error("Error fetching orders:", error.response?.data?.message || error.message);
-    setOrders([]);
+    
   }
 };
+
+// const getOrders = useCallback(async (): Promise<void> => {
+//   try {
+//     const response = await axiosInstance.get("/orders");
+
+//     const ordersData = Array.isArray(response.data)
+//       ? response.data
+//       : Array.isArray(response.data.orders)
+//       ? response.data.orders
+//       : null;
+
+//     if (ordersData !== null) {
+//       setOrders(ordersData);
+//     }
+
+//   } catch (error: any) {
+//     console.error(
+//       "Error fetching orders:",
+//       error.response?.data?.message || error.message
+//     );
+//   }
+// }, []);
 
 
 
@@ -431,6 +454,31 @@ const getOrders = async (): Promise<void> => {
       console.error("Error declining order:", error.response?.data?.message || error.message);
     }
   };
+
+
+  const updateOrderStatus = async (
+
+    id: string,
+    status: string
+  ): Promise<void> => {
+    try {
+      const response = await axiosInstance.put(
+        `/orders/${id}/status`,
+        { status }
+      );
+
+      console.log("Order status updated:", response.data);
+
+      getOrders(); // refresh list
+    } catch (error: any) {
+      console.error(
+        "Error updating order status:",
+        error.response?.data?.message || error.message
+      );
+    }
+  };
+
+      
 
 
 
@@ -563,7 +611,7 @@ const updateOnlineStatus = async (userId: string, isOnline: boolean): Promise<vo
         orders, myOrders, getOrders, getMyOrders, approveOrder, declineOrder,
         total, subtotal, users,
         getAllUsers,
-        updateOnlineStatus,
+        updateOnlineStatus, updateOrderStatus,
       }}
     >
       {children}
@@ -578,5 +626,9 @@ export const useGlobalContext = () => {
 };
 
 function checkoutSuccess(): void {
+  throw new Error("Function not implemented.");
+}
+
+function useCallback(arg0: () => Promise<void>, arg1: never[]) {
   throw new Error("Function not implemented.");
 }

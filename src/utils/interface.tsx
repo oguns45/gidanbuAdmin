@@ -126,7 +126,7 @@ export interface IOrder {
   phoneNumber?: string;
   orderItems: IOrderItem[];
   totalAmount: number;
-  paymentStatus: "Pending" | "Paid" | "Failed";
+  paymentStatus: "Pending" | "Approved" | "Failed";
   orderStatus: "Pending" | "Approved" | "Declined" | "Cancelled" | "Delivered" | "Shipped";
   shippingAddress?: string;
   createdAt: string;
