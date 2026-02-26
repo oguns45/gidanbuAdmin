@@ -11,6 +11,8 @@ const OrdersPage: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [countdown, setCountdown] = useState(15);
   const ordersPerPage = 20;
+  const [selectedOrder, setSelectedOrder] = useState<IOrders | null>(null);
+  const [showModal, setShowModal] = useState(false);
 
 /* ===============================
      🔁 AUTO REFRESH WITH COUNTDOWN
@@ -124,13 +126,12 @@ useEffect(() => {
   const tableHeaderClass = dark ? "table-dark" : "table-light";
 
   
-  const orderStatuses = [ 
-    "shipped", 
-    "delivered", 
-    "cancelled",
+// ✅ FIXED: Removed duplicate "delivered"
+  const orderStatuses = [
     "processing",
-    
+    "shipped",
     "delivered",
+    "cancelled",
   ];
 
   return (
@@ -234,7 +235,14 @@ useEffect(() => {
                         .join("\n");
 
                       return (
-                        <tr key={o._id}>
+                        <tr
+                          key={o._id}
+                          style={{ cursor: "pointer" }}
+                          onClick={() => {
+                            setSelectedOrder(o);
+                            setShowModal(true);
+                          }}
+                        >
                           <td>{indexOfFirst + idx + 1}</td>
                           <td className="fw-semibold text-capitalize">
                             {o.username || "Unknown"}
@@ -243,7 +251,7 @@ useEffect(() => {
                           <td
                             title={addr}
                             className="text-truncate"
-                            style={{ maxWidth: "220px" }}
+                            style={{ maxWidth: "220px" }} 
                           >
                             {addr}
                           </td>
@@ -383,6 +391,207 @@ useEffect(() => {
           )}
         </div>
       </div>
+
+      {showModal && selectedOrder && (() => {
+
+        // ✅ NEW: Calculate items subtotal from products
+        const itemsTotal = (selectedOrder as any).items?.reduce(
+          (acc: number, item: any) => acc + item.price * item.quantity,
+          0
+        ) || 0;
+
+        // ✅ NEW: Dynamically calculate shipping (Total - Items)
+        const shippingCost = Math.max(
+          selectedOrder.totalAmount - itemsTotal,
+          0 // prevents negative shipping
+        );
+
+        return (
+          <div
+            className="modal fade show d-block"
+            tabIndex={-1}
+            style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
+          >
+            <div className="modal-dialog modal-lg modal-dialog-centered">
+              <div className="modal-content rounded-4 shadow-lg">
+
+                {/* HEADER */}
+                <div className="modal-header">
+                  <h5 className="modal-title fw-bold">
+                    🧾 Order Receipt
+                  </h5>
+                  <button
+                    className="btn-close"
+                    onClick={() => setShowModal(false)}
+                  />
+                </div>
+
+                {/* BODY */}
+                <div className="modal-body px-4 py-3">
+
+                  <div className="text-center mb-4">
+                    <h4 className="fw-bold">Your Store Name</h4>
+                    <p className="text-muted mb-0">
+                      Order ID: {selectedOrder._id}
+                    </p>
+                    <p className="text-muted">
+                      {new Date(selectedOrder.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+
+                  <hr />
+
+                  {/* CUSTOMER INFO */}
+                  <div className="mb-3">
+                    <h6 className="fw-bold">Customer Information</h6>
+                    <p className="mb-1">
+                      <strong>Name:</strong> {selectedOrder.username}
+                    </p>
+                    <p className="mb-1">
+                      <strong>Phone:</strong> {selectedOrder.phoneNumber}
+                    </p>
+                  </div>
+
+                  {/* SHIPPING ADDRESS */}
+                  <div className="mb-3">
+                    <h6 className="fw-bold">Shipping Address</h6>
+                    {typeof selectedOrder.shippingAddress === "object" ? (
+                      <>
+                        <p className="mb-1">
+                          {(selectedOrder.shippingAddress as IShippingAddress).address}
+                        </p>
+                        <p className="mb-1">
+                          {(selectedOrder.shippingAddress as IShippingAddress).state}
+                        </p>
+                      </>
+                    ) : (
+                      <p>{selectedOrder.shippingAddress}</p>
+                    )}
+                  </div>
+
+                  <hr />
+
+                  {/* ITEMS TABLE */}
+                  <h6 className="fw-bold mb-3">Items</h6>
+
+                  <table className="table table-sm">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Product</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(selectedOrder as any).items?.map((item: any, i: number) => (
+                        <tr key={i}>
+                          <td>{i + 1}</td>
+                          <td>{item.productName || item.name}</td>
+                          <td>{item.quantity}</td>
+                          <td>₦{item.price.toLocaleString()}</td>
+                          <td>
+                            ₦{(item.price * item.quantity).toLocaleString()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+
+                  <hr />
+
+                  {/* ✅ UPDATED: Proper subtotal using calculated itemsTotal */}
+                  <div className="d-flex justify-content-between">
+                    <span>Subtotal:</span>
+                    <span>₦{itemsTotal.toLocaleString()}</span>
+                  </div>
+
+                  {/* ✅ UPDATED: Shipping calculated dynamically */}
+                  <div className="d-flex justify-content-between">
+                    <span>Shipping:</span>
+                    <span>₦{shippingCost.toLocaleString()}</span>
+                  </div>
+
+                  <hr />
+
+                  {/* TOTAL (unchanged logic, just cleaner display) */}
+                  <div className="d-flex justify-content-between">
+                    <h5 className="fw-bold">Total</h5>
+                    <h5 className="fw-bold text-success">
+                      ₦{selectedOrder.totalAmount.toLocaleString()}
+                    </h5>
+                  </div>
+
+                  {/* STATUS BADGES */}
+                  <div className="mt-3">
+                    <span className={`badge ${statusClass(selectedOrder.paymentStatus)}`}>
+                      Payment: {selectedOrder.paymentStatus}
+                    </span>
+                    <span className="badge bg-primary ms-2">
+                      Order: {selectedOrder.orderStatus}
+                    </span>
+                  </div>
+
+                </div>
+
+                {/* FOOTER */}
+                <div className="modal-footer">
+
+                  {/* ✅ UPDATED: WhatsApp message now includes items + shipping breakdown */}
+                  <button
+                    className="btn btn-success"
+                    onClick={() => {
+
+                      const itemsList = (selectedOrder as any).items
+                        ?.map((item: any, i: number) =>
+                          `${i + 1}. ${item.productName || item.name} x${item.quantity} - ₦${(item.price * item.quantity).toLocaleString()}`
+                        )
+                        .join("\n");
+
+                      const message = `
+      🧾 *ORDER RECEIPT*
+
+      Order ID: ${selectedOrder._id}
+      Date: ${new Date(selectedOrder.createdAt).toLocaleString()}
+
+      Customer: ${selectedOrder.username}
+      Phone: ${selectedOrder.phoneNumber}
+
+      -------------------------
+      Items:
+      ${itemsList}
+
+      Subtotal: ₦${itemsTotal.toLocaleString()}
+      Shipping: ₦${shippingCost.toLocaleString()}
+      Total: ₦${selectedOrder.totalAmount.toLocaleString()}
+
+      Payment: ${selectedOrder.paymentStatus}
+      Order Status: ${selectedOrder.orderStatus}
+                      `;
+
+                      const encodedMessage = encodeURIComponent(message);
+                      window.open(`https://wa.me/?text=${encodedMessage}`, "_blank");
+                    }}
+                  >
+                    Share to WhatsApp
+                  </button>
+
+                  <button
+                    className="btn btn-dark"
+                    onClick={() => setShowModal(false)}
+                  >
+                    Close
+                  </button>
+
+                </div>
+
+              </div>
+            </div>
+          </div>
+        );
+
+      })()}
     </div>
   );
 };
