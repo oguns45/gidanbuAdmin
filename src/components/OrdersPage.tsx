@@ -271,21 +271,23 @@ useEffect(() => {
                           {/* ===============================
                                 💳 PAYMENT STATUS
                             ================================ */}
-                            <td>
+                            <td onClick={(e) => e.stopPropagation()}>
                               {o.paymentStatus?.toLowerCase() === "approved" ||
                               o.paymentStatus?.toLowerCase() === "rejected" ? (
                                 <span className={statusClass(o.paymentStatus)}>
                                   {o.paymentStatus}
                                 </span>
                               ) : (
-                                <div className="dropdown">
+                                <div className="dropdown"
+                                onClick={(e) => e.stopPropagation()}>
                                   <button
                                     className="btn btn-sm btn-warning dropdown-toggle"
                                     data-bs-toggle="dropdown"
                                   >
                                     Pending
                                   </button>
-                                  <ul className="dropdown-menu">
+                                  <ul className="dropdown-menu" 
+                                  onClick={(e) => e.stopPropagation()}>
                                     <li>
                                       <button
                                         className="dropdown-item text-success"
@@ -310,11 +312,12 @@ useEffect(() => {
                             {/* ===============================
                                 📦 ORDER STATUS DROPDOWN
                             ================================ */}
-                            <td>
+                            <td  onClick={(e) => e.stopPropagation()}>
                               <select
                                 className="form-select form-select-sm"
                                 value={o.orderStatus || "processing"}
                                 disabled={o.paymentStatus?.toLowerCase() !== "approved"}
+                                onClick={(e) => e.stopPropagation()} // ✅ prevent modal
                                 onChange={(e) =>
                                   updateOrderStatus(o._id, e.target.value)
                                 }
